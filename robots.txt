@@ -14,5 +14,7 @@ Disallow: /_archived/
 Disallow: /staging/
 Disallow: /preview/
 Disallow: /admin/
+Disallow: /logs/
+Disallow: /cache/
 
 Sitemap: https://doruk-media-3780f1.netlify.app/sitemap.xml
