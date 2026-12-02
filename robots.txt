@@ -16,5 +16,7 @@ Disallow: /preview/
 Disallow: /admin/
 Disallow: /logs/
 Disallow: /cache/
+Disallow: /cgi-bin/
+Disallow: /api/
 
 Sitemap: https://doruk-media-3780f1.netlify.app/sitemap.xml
