@@ -103,11 +103,11 @@
                         <li data-lang="ar" class="active">🇸🇦 العربية</li>
                     </ul>
                 </div>
-                <button class="theme-toggle" id="themeToggle">
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="تبديل المظهر">
                     <span class="icon-sun">☀️</span>
                     <span class="icon-moon">🌙</span>
                 </button>
-                <button class="hamburger" id="hamburger">
+                <button type="button" class="hamburger" id="hamburger" aria-label="فتح قائمة التنقل" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -237,9 +237,9 @@
             </div>
         </div>
     </section>
-    <div class="modal-overlay" id="serviceModal">
+    <div class="modal-overlay" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
         <div class="modal-content">
-            <button class="modal-close">✕</button>
+            <button type="button" class="modal-close" aria-label="إغلاق تفاصيل الخدمة">✕</button>
             <h3 id="modalTitle">اسم الخدمة</h3>
             <p id="modalDescription">وصف الخدمة هنا.</p>
         </div>
@@ -512,8 +512,8 @@
                     </div>
                 </div>
                 <div class="carousel-controls">
-                    <button id="carousel-prev">←</button>
-                    <button id="carousel-next">→</button>
+                    <button type="button" id="carousel-prev" aria-label="الرأي السابق">←</button>
+                    <button type="button" id="carousel-next" aria-label="الرأي التالي">→</button>
                 </div>
                 <div class="carousel-dots"></div>
             </div>
@@ -630,8 +630,8 @@
         </div>
     </footer>
 
-    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank">💬</a>
-    <button class="back-to-top" id="backToTop">↑</button>
+    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب">💬</a>
+    <button type="button" class="back-to-top" id="backToTop" aria-label="العودة للأعلى">↑</button>
 
     <script src="../js/script.js"></script>
 </body>

@@ -48,16 +48,55 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ---------- Language Switcher (Dropdown) ----------
+    const path = window.location.pathname;
+    const currentLang = path.includes('/en/') || path.includes('/en/index.html') ? 'en' :
+                        path.includes('/ru/') || path.includes('/ru/index.html') ? 'ru' :
+                        path.includes('/ar/') || path.includes('/ar/index.html') ? 'ar' :
+                        (document.documentElement.lang || 'tr').toLowerCase();
+
+    const I18N_MESSAGES = {
+        tr: {
+            serviceDetailNote: 'Detaylı bilgi için iletişime geçin.',
+            formValidationError: 'Lütfen gerekli alanları doldurun.',
+            newsletterThanks: 'Bültene abone olduğunuz için teşekkürler!',
+            slideLabel: 'Yorum'
+        },
+        en: {
+            serviceDetailNote: 'Contact us for detailed information.',
+            formValidationError: 'Please fill in all required fields.',
+            newsletterThanks: 'Thank you for subscribing to our newsletter!',
+            slideLabel: 'Testimonial'
+        },
+        ru: {
+            serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
+            formValidationError: 'Пожалуйста, заполните обязательные поля.',
+            newsletterThanks: 'Спасибо за подписку на нашу рассылку!',
+            slideLabel: 'Отзыв'
+        },
+        ar: {
+            serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
+            formValidationError: 'يرجى تعبئة الحقول المطلوبة.',
+            newsletterThanks: 'شكراً لاشتراكك في نشرتنا البريدية!',
+            slideLabel: 'رأي العميل'
+        }
+    };
+    const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
+
     // ---------- Mobile Menu ----------
     if (hamburger && nav) {
         hamburger.addEventListener('click', () => {
             hamburger.classList.toggle('active');
             nav.classList.toggle('active');
+            hamburger.setAttribute('aria-expanded', String(hamburger.classList.contains('active')));
         });
     }
     document.querySelectorAll('.nav-list a').forEach(link => {
         link.addEventListener('click', () => {
-            if (hamburger) hamburger.classList.remove('active');
+            if (hamburger) {
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+            }
             if (nav) nav.classList.remove('active');
         });
     });
@@ -81,51 +120,53 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (langSwitcher) langSwitcher.classList.remove('active');
-            if (hamburger) hamburger.classList.remove('active');
+            if (langCurrent) langCurrent.setAttribute('aria-expanded', 'false');
+            if (hamburger) {
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+            }
             if (nav) nav.classList.remove('active');
-            if (modalOverlay) modalOverlay.classList.remove('active');
+            if (modalOverlay) {
+                modalOverlay.classList.remove('active');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+            }
         }
     });
 
-    // ---------- Language Switcher (Dropdown) ----------
-    langCurrent.addEventListener('click', (e) => {
-        e.stopPropagation();
-        langSwitcher.classList.toggle('active');
-    });
-    document.addEventListener('click', () => {
-        langSwitcher.classList.remove('active');
-    });
-
-    // Build correct path for language folders
-    function getLanguagePath(lang) {
-        if (isFileProtocol) {
-            // On file://, use relative paths from current HTML file
-            // All language HTMLs are in subfolders like tr/, en/, etc.
-            // From tr/index.html, to reach en/index.html we use ../en/index.html
-            return '../' + lang + '/index.html';
-        } else {
-            // On a web server, use clean folder URLs
-            return '/' + lang + '/';
-        }
-    }
-
-    langDropdown.querySelectorAll('li').forEach(li => {
-        li.addEventListener('click', (e) => {
-            const lang = li.dataset.lang;
-            const targetUrl = getLanguagePath(lang);
-            window.location.href = targetUrl;
+    if (langCurrent && langSwitcher && langDropdown) {
+        langCurrent.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = langSwitcher.classList.toggle('active');
+            langCurrent.setAttribute('aria-expanded', String(isOpen));
         });
-    });
+        document.addEventListener('click', () => {
+            langSwitcher.classList.remove('active');
+            langCurrent.setAttribute('aria-expanded', 'false');
+        });
 
-    // Set active language in the dropdown based on current page path
-    const path = window.location.pathname;
-    const currentLang = path.includes('/en/') || path.includes('/en/index.html') ? 'en' :
-                        path.includes('/ru/') || path.includes('/ru/index.html') ? 'ru' :
-                        path.includes('/ar/') || path.includes('/ar/index.html') ? 'ar' : 'tr';
-    const activeLi = langDropdown.querySelector(`li[data-lang="${currentLang}"]`);
-    if (activeLi) {
-        activeLi.classList.add('active');
-        document.getElementById('langName').textContent = activeLi.textContent.trim().split(' ')[1] || activeLi.textContent.trim();
+        // Build correct path for language folders
+        function getLanguagePath(lang) {
+            if (isFileProtocol) {
+                return '../' + lang + '/index.html';
+            } else {
+                return '/' + lang + '/';
+            }
+        }
+
+        langDropdown.querySelectorAll('li').forEach(li => {
+            li.addEventListener('click', () => {
+                const lang = li.dataset.lang;
+                const targetUrl = getLanguagePath(lang);
+                window.location.href = targetUrl;
+            });
+        });
+
+        const activeLi = langDropdown.querySelector(`li[data-lang="${currentLang}"]`);
+        const langNameEl = document.getElementById('langName');
+        if (activeLi && langNameEl) {
+            activeLi.classList.add('active');
+            langNameEl.textContent = activeLi.textContent.trim().split(' ')[1] || activeLi.textContent.trim();
+        }
     }
 
     // ---------- Typewriter Animation ----------
@@ -155,7 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const speed = isDeleting ? 60 : 120;
         setTimeout(type, speed);
     }
-    type();
+    if (typewriterEl) {
+        type();
+    }
 
     // ---------- Particle Canvas ----------
     if (canvas) {
@@ -253,19 +296,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Testimonials Carousel ----------
-    if (carouselTrack) {
+    if (carouselTrack && carouselTrack.children.length > 0 && dotsContainer && prevBtn && nextBtn) {
         const cards = carouselTrack.children;
+        const isRtl = document.documentElement.dir === 'rtl';
         let currentIndex = 0;
         let dots = [];
         function updateCarousel() {
-            carouselTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
-            dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
+            const offset = isRtl ? currentIndex * 100 : -(currentIndex * 100);
+            carouselTrack.style.transform = `translateX(${offset}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentIndex);
+                dot.setAttribute('aria-pressed', String(i === currentIndex));
+            });
         }
         function createDots() {
             dotsContainer.innerHTML = '';
+            dots = [];
             for (let i = 0; i < cards.length; i++) {
-                const dot = document.createElement('span');
+                const dot = document.createElement('button');
+                dot.type = 'button';
                 dot.classList.add('dot-indicator');
+                dot.setAttribute('aria-label', `${localeMessages.slideLabel} ${i + 1}`);
+                dot.setAttribute('aria-pressed', String(i === 0));
                 dot.addEventListener('click', () => {
                     currentIndex = i;
                     updateCarousel();
@@ -293,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- FAQ Accordion ----------
     faqItems.forEach(item => {
         const question = item.querySelector('.faq-question');
+        if (!question) return;
         question.addEventListener('click', () => {
             const isActive = item.classList.contains('active');
             faqItems.forEach(i => i.classList.remove('active'));
@@ -303,17 +356,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Service Modal ----------
     serviceCards.forEach(card => {
         card.addEventListener('click', () => {
-            const title = card.querySelector('h3').textContent;
-            const description = card.querySelector('p').textContent;
+            if (!modalOverlay || !modalTitle || !modalDescription) return;
+            const title = card.querySelector('h3')?.textContent || '';
+            const description = card.querySelector('p')?.textContent || '';
             modalTitle.textContent = title;
-            modalDescription.textContent = description + ' Detaylı bilgi için iletişime geçin.';
+            modalDescription.textContent = `${description} ${localeMessages.serviceDetailNote}`;
             modalOverlay.classList.add('active');
+            modalOverlay.setAttribute('aria-hidden', 'false');
         });
     });
-    if (modalClose) {
-        modalClose.addEventListener('click', () => modalOverlay.classList.remove('active'));
+    if (modalClose && modalOverlay) {
+        modalClose.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+            modalOverlay.setAttribute('aria-hidden', 'true');
+        });
         modalOverlay.addEventListener('click', (e) => {
-            if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+            }
         });
     }
 
@@ -321,32 +382,37 @@ document.addEventListener('DOMContentLoaded', () => {
     if (contactForm) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const name = document.getElementById('name').value.trim();
-            const email = document.getElementById('email').value.trim();
+            const name = document.getElementById('name')?.value.trim() || '';
+            const email = document.getElementById('email')?.value.trim() || '';
+            const successEl = document.getElementById('formSuccess');
             if (name && email) {
-                document.getElementById('formSuccess').style.display = 'block';
+                if (successEl) successEl.style.display = 'block';
                 contactForm.reset();
-                setTimeout(() => { document.getElementById('formSuccess').style.display = 'none'; }, 4000);
+                setTimeout(() => {
+                    if (successEl) successEl.style.display = 'none';
+                }, 4000);
             } else {
-                alert('Lütfen gerekli alanları doldurun.');
+                alert(localeMessages.formValidationError);
             }
         });
     }
     if (newsletterForm) {
         newsletterForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = newsletterForm.querySelector('input[type="email"]').value.trim();
+            const email = newsletterForm.querySelector('input[type="email"]')?.value.trim() || '';
             if (email) {
-                alert('Bültene abone olduğunuz için teşekkürler!');
+                alert(localeMessages.newsletterThanks);
                 newsletterForm.reset();
             }
         });
     }
 
     // ---------- Back to Top ----------
-    backToTop.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    if (backToTop) {
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 
     // ---------- Smooth Scroll ----------
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
