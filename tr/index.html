@@ -73,8 +73,8 @@
                         <li data-lang="ar">🇸🇦 العربية</li>
                     </ul>
                 </div>
-                <button class="theme-toggle" id="themeToggle"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
-                <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Tema değiştir"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+                <button type="button" class="hamburger" id="hamburger" aria-label="Navigasyon menüsünü aç/kapat" aria-expanded="false"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
@@ -127,7 +127,7 @@
         <div class="service-card reveal"><div class="service-icon">📈</div><h3>SEO & Dijital PR</h3><p>Arama motorlarında üst sıralara çıkmak ve online itibarınızı güçlendirmek için stratejik çalışmalar.</p><span class="learn-more">Detaylı Bilgi →</span></div>
         <div class="service-card reveal"><div class="service-icon">📊</div><h3>Analitik & Raporlama</h3><p>Detaylı performans raporları, rakip analizi ve veri odaklı iyileştirme önerileri sunuyoruz.</p><span class="learn-more">Detaylı Bilgi →</span></div>
     </div></div></section>
-    <div class="modal-overlay" id="serviceModal"><div class="modal-content"><button class="modal-close">✕</button><h3 id="modalTitle">Hizmet Adı</h3><p id="modalDescription">Açıklama</p></div></div>
+    <div class="modal-overlay" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"><div class="modal-content"><button type="button" class="modal-close" aria-label="Hizmet detaylarını kapat">✕</button><h3 id="modalTitle">Hizmet Adı</h3><p id="modalDescription">Açıklama</p></div></div>
 
     <!-- ABOUT -->
     <section id="about"><div class="container about-grid"><div class="about-left reveal"><div class="analytics-card"><div class="live-badge">● Aktif</div><div class="metric-card"><span class="metric-label">Müşteri Büyüme</span><span class="metric-value">+%124</span><div class="metric-bar"><div class="fill" style="width:85%"></div></div></div></div><div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2020</span><p>Küçük bir ekip olarak yola çıktık.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2022</span><p>100'den fazla markaya hizmet verdik.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2024</span><p>Uluslararası projelere imza attık.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">Bugün</span><p>Kıbrıs'ın en çok tercih edilen ajansıyız.</p></div></div></div><div class="about-right reveal"><h2>Hakkımızda</h2><p>Doruk Media, Kıbrıs merkezli bir sosyal medya ajansıdır. Tutkulu ve yaratıcı ekibimizle markaların dijital hikayelerini en etkili şekilde anlatmalarını sağlıyoruz. <strong>Kıbrıs sosyal medya yönetimi</strong> ve <strong>Kıbrıs sosyal medya reklamı</strong> alanlarında kanıtlanmış başarılarla doluyuz.</p><ul><li>Yerel pazarı derinlemesine tanıyan ekip</li><li>Veri odaklı stratejiler</li><li>7/24 iletişim ve destek</li><li>Ölçülebilir sonuçlar</li></ul></div></div></section>
@@ -184,7 +184,7 @@
     <section id="testimonials" class="testimonials"><div class="container"><div class="section-header reveal"><h2>Müşteri Yorumları</h2><p>Birlikte çalıştığımız markalar neler söylüyor?</p></div><div class="carousel reveal"><div class="carousel-track">
         <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Doruk Media ile çalışmak bizim için dönüm noktası oldu. Kıbrıs sosyal medya yönetimi konusunda gerçekten uzmanlar."</p><p class="testimonial-author">Ahmet Ş.</p><p class="testimonial-company">Kıbrıs Turizm Ltd.</p></div>
         <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Kıbrıs sosyal medya reklamı kampanyalarımız sayesinde satışlarımız iki katına çıktı. Harika ekip!"</p><p class="testimonial-author">Elena M.</p><p class="testimonial-company">Moda Butik</p></div>
-    </div><div class="carousel-controls"><button id="carousel-prev">←</button><button id="carousel-next">→</button></div><div class="carousel-dots"></div></div></div></section>
+    </div><div class="carousel-controls"><button type="button" id="carousel-prev" aria-label="Önceki yorum">←</button><button type="button" id="carousel-next" aria-label="Sonraki yorum">→</button></div><div class="carousel-dots"></div></div></div></section>
 
     <!-- FAQ -->
     <section id="faq"><div class="container"><div class="section-header reveal"><h2>Sıkça Sorulan Sorular</h2><p>Merak ettiğiniz her şey.</p></div><div class="faq-list reveal">
@@ -202,8 +202,8 @@
     <!-- FOOTER -->
     <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="logo" style="margin-bottom:12px;"><div class="logo-icon"><div class="logo-circle c1"></div><div class="logo-circle c2"></div><div class="logo-triangle"></div></div><span class="logo-text" style="color:white;">Doruk<span class="logo-accent">Media</span></span></div><p style="opacity:0.8;">Kıbrıs'ın lider sosyal medya ajansı. Markanızı zirveye taşıyoruz.</p><div class="social-links footer-social"><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a></div></div><div class="footer-links"><h4>Hizmetler</h4><ul><li><a href="#">Sosyal Medya Yönetimi</a></li><li><a href="#">Sosyal Medya Reklamı</a></li><li><a href="#">İçerik Üretimi</a></li></ul></div><div class="footer-links"><h4>İletişim</h4><ul><li><a href="#">info@dorukmedia.com</a></li><li><a href="#">+90 392 666 55 44</a></li><li><a href="#">Girne, Kıbrıs</a></li></ul></div></div><div class="footer-bottom"><p>© 2025 Doruk Media. Tüm hakları saklıdır. | <strong>Kıbrıs Sosyal Medya Ajansı</strong></p></div></div></footer>
 
-    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank">💬</a>
-    <button class="back-to-top" id="backToTop">↑</button>
+    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletişime geç">💬</a>
+    <button type="button" class="back-to-top" id="backToTop" aria-label="Yukarı çık">↑</button>
     <script src="../js/script.js"></script>
 </body>
 </html>

@@ -536,7 +536,7 @@ a { text-decoration: none; color: inherit; }
     background: var(--bg-card); cursor: pointer; transition: var(--transition);
 }
 .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
-.dot-indicator { width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); cursor: pointer; }
+.dot-indicator { width: 10px; height: 10px; border-radius: 50%; border: none; padding: 0; background: var(--border-color); cursor: pointer; }
 .dot-indicator.active { background: var(--color-primary); }
 
 /* ----- FAQ Accordion ----- */

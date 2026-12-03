@@ -73,8 +73,8 @@
                         <li data-lang="ar">🇸🇦 العربية</li>
                     </ul>
                 </div>
-                <button class="theme-toggle" id="themeToggle"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
-                <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+                <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
             </div>
         </div>
     </header>
@@ -127,7 +127,7 @@
         <div class="service-card reveal"><div class="service-icon">📈</div><h3>SEO & Digital PR</h3><p>Strategic work to rank higher on search engines and strengthen your online reputation.</p><span class="learn-more">Learn More →</span></div>
         <div class="service-card reveal"><div class="service-icon">📊</div><h3>Analytics & Reporting</h3><p>Detailed performance reports, competitor analysis, and data-driven improvement suggestions.</p><span class="learn-more">Learn More →</span></div>
     </div></div></section>
-    <div class="modal-overlay" id="serviceModal"><div class="modal-content"><button class="modal-close">✕</button><h3 id="modalTitle">Service Name</h3><p id="modalDescription">Description</p></div></div>
+    <div class="modal-overlay" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"><div class="modal-content"><button type="button" class="modal-close" aria-label="Close service details">✕</button><h3 id="modalTitle">Service Name</h3><p id="modalDescription">Description</p></div></div>
 
     <!-- ABOUT -->
     <section id="about"><div class="container about-grid"><div class="about-left reveal"><div class="analytics-card"><div class="live-badge">● Active</div><div class="metric-card"><span class="metric-label">Client Growth</span><span class="metric-value">+124%</span><div class="metric-bar"><div class="fill" style="width:85%"></div></div></div></div><div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2020</span><p>Started as a small team.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2022</span><p>Served over 100 brands.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">2024</span><p>Delivered international projects.</p></div><div class="timeline-item"><div class="timeline-dot"></div><span class="timeline-year">Today</span><p>Cyprus' most preferred agency.</p></div></div></div><div class="about-right reveal"><h2>About Us</h2><p>Doruk Media is a Cyprus-based social media agency. With our passionate and creative team, we enable brands to tell their digital stories most effectively. We have proven success in <strong>Cyprus social media management</strong> and <strong>Cyprus social media advertising</strong>.</p><ul><li>Team with deep local market knowledge</li><li>Data-driven strategies</li><li>24/7 communication & support</li><li>Measurable results</li></ul></div></div></section>
@@ -184,7 +184,7 @@
     <section id="testimonials" class="testimonials"><div class="container"><div class="section-header reveal"><h2>Testimonials</h2><p>What brands we've worked with say.</p></div><div class="carousel reveal"><div class="carousel-track">
         <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Working with Doruk Media was a turning point for us. They are real experts in Cyprus social media management."</p><p class="testimonial-author">Ahmet Ş.</p><p class="testimonial-company">Cyprus Tourism Ltd.</p></div>
         <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Our sales doubled thanks to Cyprus social media advertising campaigns. Great team!"</p><p class="testimonial-author">Elena M.</p><p class="testimonial-company">Fashion Boutique</p></div>
-    </div><div class="carousel-controls"><button id="carousel-prev">←</button><button id="carousel-next">→</button></div><div class="carousel-dots"></div></div></div></section>
+    </div><div class="carousel-controls"><button type="button" id="carousel-prev" aria-label="Previous testimonial">←</button><button type="button" id="carousel-next" aria-label="Next testimonial">→</button></div><div class="carousel-dots"></div></div></div></section>
 
     <!-- FAQ -->
     <section id="faq"><div class="container"><div class="section-header reveal"><h2>FAQ</h2><p>Everything you wonder about.</p></div><div class="faq-list reveal">
@@ -202,8 +202,8 @@
     <!-- FOOTER -->
     <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="logo" style="margin-bottom:12px;"><div class="logo-icon"><div class="logo-circle c1"></div><div class="logo-circle c2"></div><div class="logo-triangle"></div></div><span class="logo-text" style="color:white;">Doruk<span class="logo-accent">Media</span></span></div><p style="opacity:0.8;">Cyprus' leading social media agency. We take your brand to the top.</p><div class="social-links footer-social"><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a></div></div><div class="footer-links"><h4>Services</h4><ul><li><a href="#">Social Media Management</a></li><li><a href="#">Social Media Advertising</a></li><li><a href="#">Content Creation</a></li></ul></div><div class="footer-links"><h4>Contact</h4><ul><li><a href="#">info@dorukmedia.com</a></li><li><a href="#">+90 392 666 55 44</a></li><li><a href="#">Kyrenia, Cyprus</a></li></ul></div></div><div class="footer-bottom"><p>© 2025 Doruk Media. All rights reserved. | <strong>Cyprus Social Media Agency</strong></p></div></div></footer>
 
-    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank">💬</a>
-    <button class="back-to-top" id="backToTop">↑</button>
+    <a href="https://wa.me/903926665544" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">💬</a>
+    <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
     <script src="../js/script.js"></script>
 </body>
 </html>
