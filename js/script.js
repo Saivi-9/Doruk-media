@@ -126,9 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 hamburger.setAttribute('aria-expanded', 'false');
             }
             if (nav) nav.classList.remove('active');
-            if (modalOverlay) {
-                modalOverlay.classList.remove('active');
-                modalOverlay.setAttribute('aria-hidden', 'true');
+            if (modalOverlay && modalOverlay.classList.contains('active')) {
+                closeServiceModal();
             }
         }
     });
@@ -346,34 +345,59 @@ document.addEventListener('DOMContentLoaded', () => {
     faqItems.forEach(item => {
         const question = item.querySelector('.faq-question');
         if (!question) return;
+        question.setAttribute('aria-expanded', String(item.classList.contains('active')));
         question.addEventListener('click', () => {
             const isActive = item.classList.contains('active');
-            faqItems.forEach(i => i.classList.remove('active'));
-            if (!isActive) item.classList.add('active');
+            faqItems.forEach(i => {
+                i.classList.remove('active');
+                const qBtn = i.querySelector('.faq-question');
+                if (qBtn) qBtn.setAttribute('aria-expanded', 'false');
+            });
+            if (!isActive) {
+                item.classList.add('active');
+                question.setAttribute('aria-expanded', 'true');
+            }
         });
     });
 
     // ---------- Service Modal ----------
+    let lastFocusedBeforeModal = null;
+    function openServiceModal(card) {
+        if (!modalOverlay || !modalTitle || !modalDescription) return;
+        lastFocusedBeforeModal = document.activeElement;
+        const title = card.querySelector('h3')?.textContent || '';
+        const description = card.querySelector('p')?.textContent || '';
+        modalTitle.textContent = title;
+        modalDescription.textContent = `${description} ${localeMessages.serviceDetailNote}`;
+        modalOverlay.classList.add('active');
+        modalOverlay.setAttribute('aria-hidden', 'false');
+        if (modalClose) modalClose.focus();
+    }
+    function closeServiceModal() {
+        if (!modalOverlay) return;
+        modalOverlay.classList.remove('active');
+        modalOverlay.setAttribute('aria-hidden', 'true');
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+        }
+    }
     serviceCards.forEach(card => {
-        card.addEventListener('click', () => {
-            if (!modalOverlay || !modalTitle || !modalDescription) return;
-            const title = card.querySelector('h3')?.textContent || '';
-            const description = card.querySelector('p')?.textContent || '';
-            modalTitle.textContent = title;
-            modalDescription.textContent = `${description} ${localeMessages.serviceDetailNote}`;
-            modalOverlay.classList.add('active');
-            modalOverlay.setAttribute('aria-hidden', 'false');
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.addEventListener('click', () => openServiceModal(card));
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openServiceModal(card);
+            }
         });
     });
     if (modalClose && modalOverlay) {
-        modalClose.addEventListener('click', () => {
-            modalOverlay.classList.remove('active');
-            modalOverlay.setAttribute('aria-hidden', 'true');
-        });
+        modalClose.addEventListener('click', closeServiceModal);
         modalOverlay.addEventListener('click', (e) => {
             if (e.target === modalOverlay) {
-                modalOverlay.classList.remove('active');
-                modalOverlay.setAttribute('aria-hidden', 'true');
+                closeServiceModal();
             }
         });
     }
