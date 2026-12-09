@@ -200,7 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Particle Canvas ----------
-    if (canvas) {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canvas && !prefersReducedMotion) {
         const ctx = canvas.getContext('2d');
         let width, height;
         let particles = [];
@@ -335,10 +336,32 @@ document.addEventListener('DOMContentLoaded', () => {
             currentIndex = (currentIndex + 1) % cards.length;
             updateCarousel();
         });
-        setInterval(() => {
-            currentIndex = (currentIndex + 1) % cards.length;
-            updateCarousel();
-        }, 5000);
+        let carouselPaused = false;
+        const carouselRoot = carouselTrack.parentElement;
+        if (carouselRoot) {
+            carouselRoot.addEventListener('mouseenter', () => { carouselPaused = true; });
+            carouselRoot.addEventListener('mouseleave', () => { carouselPaused = false; });
+            carouselRoot.addEventListener('focusin', () => { carouselPaused = true; });
+            carouselRoot.addEventListener('focusout', () => { carouselPaused = false; });
+            carouselRoot.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+                    updateCarousel();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    currentIndex = (currentIndex + 1) % cards.length;
+                    updateCarousel();
+                }
+            });
+        }
+        if (!prefersReducedMotion) {
+            setInterval(() => {
+                if (carouselPaused) return;
+                currentIndex = (currentIndex + 1) % cards.length;
+                updateCarousel();
+            }, 5000);
+        }
     }
 
     // ---------- FAQ Accordion ----------
