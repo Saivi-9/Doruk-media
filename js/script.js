@@ -60,28 +60,49 @@ document.addEventListener('DOMContentLoaded', () => {
             serviceDetailNote: 'Detaylı bilgi için iletişime geçin.',
             formValidationError: 'Lütfen gerekli alanları doldurun.',
             newsletterThanks: 'Bültene abone olduğunuz için teşekkürler!',
-            slideLabel: 'Yorum'
+            slideLabel: 'Yorum',
+            langSwitcherLabel: 'Dil seçimi',
+            pricingToggleLabel: 'Yıllık veya aylık fiyatlandırmayı değiştir',
+            portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.'
         },
         en: {
             serviceDetailNote: 'Contact us for detailed information.',
             formValidationError: 'Please fill in all required fields.',
             newsletterThanks: 'Thank you for subscribing to our newsletter!',
-            slideLabel: 'Testimonial'
+            slideLabel: 'Testimonial',
+            langSwitcherLabel: 'Select language',
+            pricingToggleLabel: 'Toggle monthly or yearly billing',
+            portfolioEmpty: 'No portfolio projects are listed in this category yet.'
         },
         ru: {
             serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
             formValidationError: 'Пожалуйста, заполните обязательные поля.',
             newsletterThanks: 'Спасибо за подписку на нашу рассылку!',
-            slideLabel: 'Отзыв'
+            slideLabel: 'Отзыв',
+            langSwitcherLabel: 'Выбор языка',
+            pricingToggleLabel: 'Переключить ежемесячную или годовую оплату',
+            portfolioEmpty: 'В этой категории пока нет опубликованных проектов.'
         },
         ar: {
             serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
             formValidationError: 'يرجى تعبئة الحقول المطلوبة.',
             newsletterThanks: 'شكراً لاشتراكك في نشرتنا البريدية!',
-            slideLabel: 'رأي العميل'
+            slideLabel: 'رأي العميل',
+            langSwitcherLabel: 'اختيار اللغة',
+            pricingToggleLabel: 'التبديل بين الدفع الشهري والسنوي',
+            portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.'
         }
     };
     const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
+
+    function onActivateKey(el, handler) {
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handler(e);
+            }
+        });
+    }
 
     // ---------- Mobile Menu ----------
     if (hamburger && nav) {
@@ -133,11 +154,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (langCurrent && langSwitcher && langDropdown) {
-        langCurrent.addEventListener('click', (e) => {
+        langCurrent.setAttribute('role', 'button');
+        langCurrent.setAttribute('tabindex', '0');
+        langCurrent.setAttribute('aria-haspopup', 'listbox');
+        langCurrent.setAttribute('aria-expanded', 'false');
+        langCurrent.setAttribute('aria-label', localeMessages.langSwitcherLabel);
+        langDropdown.setAttribute('role', 'listbox');
+
+        function toggleLangMenu(e) {
             e.stopPropagation();
             const isOpen = langSwitcher.classList.toggle('active');
             langCurrent.setAttribute('aria-expanded', String(isOpen));
-        });
+        }
+
+        langCurrent.addEventListener('click', toggleLangMenu);
+        onActivateKey(langCurrent, toggleLangMenu);
+
         document.addEventListener('click', () => {
             langSwitcher.classList.remove('active');
             langCurrent.setAttribute('aria-expanded', 'false');
@@ -153,11 +185,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         langDropdown.querySelectorAll('li').forEach(li => {
-            li.addEventListener('click', () => {
+            const isCurrentLang = li.dataset.lang === currentLang;
+            li.setAttribute('role', 'option');
+            li.setAttribute('tabindex', '0');
+            li.setAttribute('aria-selected', String(isCurrentLang));
+
+            function navigateToLang() {
                 const lang = li.dataset.lang;
-                const targetUrl = getLanguagePath(lang);
-                window.location.href = targetUrl;
-            });
+                if (lang) {
+                    window.location.href = getLanguagePath(lang);
+                }
+            }
+
+            li.addEventListener('click', navigateToLang);
+            onActivateKey(li, navigateToLang);
         });
 
         const activeLi = langDropdown.querySelector(`li[data-lang="${currentLang}"]`);
@@ -272,25 +313,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Pricing Toggle ----------
     if (toggleSwitch) {
-        toggleSwitch.addEventListener('click', () => {
+        toggleSwitch.setAttribute('role', 'switch');
+        toggleSwitch.setAttribute('tabindex', '0');
+        toggleSwitch.setAttribute('aria-checked', 'false');
+        toggleSwitch.setAttribute('aria-label', localeMessages.pricingToggleLabel);
+
+        function togglePricing() {
             toggleSwitch.classList.toggle('yearly');
             const isYearly = toggleSwitch.classList.contains('yearly');
+            toggleSwitch.setAttribute('aria-checked', String(isYearly));
             document.querySelectorAll('.price.monthly').forEach(el => el.style.display = isYearly ? 'none' : 'inline');
             document.querySelectorAll('.price.yearly').forEach(el => el.style.display = isYearly ? 'inline' : 'none');
-        });
+        }
+
+        toggleSwitch.addEventListener('click', togglePricing);
+        onActivateKey(toggleSwitch, togglePricing);
         // Initialize monthly view
         document.querySelectorAll('.price.yearly').forEach(el => el.style.display = 'none');
     }
 
     // ---------- Portfolio Filter ----------
+    const portfolioGrid = document.querySelector('.portfolio-grid');
+    let portfolioEmptyNotice = null;
+    if (portfolioGrid) {
+        portfolioEmptyNotice = document.createElement('p');
+        portfolioEmptyNotice.className = 'portfolio-empty';
+        portfolioEmptyNotice.setAttribute('role', 'status');
+        portfolioEmptyNotice.textContent = localeMessages.portfolioEmpty;
+        portfolioEmptyNotice.style.display = 'none';
+        portfolioGrid.appendChild(portfolioEmptyNotice);
+    }
+
     filterBtns.forEach(btn => {
+        if (!btn.getAttribute('type')) btn.setAttribute('type', 'button');
+        btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
         btn.addEventListener('click', () => {
-            filterBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const filter = btn.dataset.filter;
-            portfolioItems.forEach(item => {
-                item.style.display = (filter === 'all' || item.dataset.category === filter) ? 'block' : 'none';
+            filterBtns.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
             });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            const filter = btn.dataset.filter;
+            let visibleCount = 0;
+            portfolioItems.forEach(item => {
+                const isVisible = filter === 'all' || item.dataset.category === filter;
+                item.style.display = isVisible ? 'block' : 'none';
+                if (isVisible) visibleCount++;
+            });
+            if (portfolioEmptyNotice) {
+                portfolioEmptyNotice.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
         });
     });
 
@@ -342,11 +415,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- FAQ Accordion ----------
-    faqItems.forEach(item => {
+    faqItems.forEach((item, idx) => {
         const question = item.querySelector('.faq-question');
+        const answer = item.querySelector('.faq-answer');
         if (!question) return;
+        question.setAttribute('role', 'button');
+        question.setAttribute('tabindex', '0');
         question.setAttribute('aria-expanded', String(item.classList.contains('active')));
-        question.addEventListener('click', () => {
+        if (answer) {
+            if (!answer.id) answer.id = `faq-answer-${idx + 1}`;
+            question.setAttribute('aria-controls', answer.id);
+        }
+
+        function toggleFaqItem() {
             const isActive = item.classList.contains('active');
             faqItems.forEach(i => {
                 i.classList.remove('active');
@@ -357,7 +438,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.classList.add('active');
                 question.setAttribute('aria-expanded', 'true');
             }
-        });
+        }
+
+        question.addEventListener('click', toggleFaqItem);
+        onActivateKey(question, toggleFaqItem);
     });
 
     // ---------- Service Modal ----------
@@ -386,12 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
         card.setAttribute('role', 'button');
         card.addEventListener('click', () => openServiceModal(card));
-        card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openServiceModal(card);
-            }
-        });
+        onActivateKey(card, () => openServiceModal(card));
     });
     if (modalClose && modalOverlay) {
         modalClose.addEventListener('click', closeServiceModal);
