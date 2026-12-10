@@ -1022,3 +1022,30 @@ a { text-decoration: none; color: inherit; }
         white-space: nowrap;
     }
 }
+
+/* ============================================
+   ACCESSIBILITY FOCUS & EMPTY PORTFOLIO STATE
+   ============================================ */
+.lang-current:focus-visible,
+.lang-dropdown li:focus-visible,
+.toggle-switch:focus-visible,
+.faq-question:focus-visible,
+.filter-btn:focus-visible,
+.service-card:focus-visible,
+.btn:focus-visible,
+.theme-toggle:focus-visible,
+.hamburger:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.portfolio-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 24px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    font-size: 1rem;
+}
