@@ -41,10 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.setAttribute('data-theme', 'dark');
     }
     if (themeToggle) {
+        themeToggle.setAttribute('aria-pressed', String(currentTheme === 'dark'));
         themeToggle.addEventListener('click', () => {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            const nextTheme = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+            themeToggle.setAttribute('aria-pressed', String(nextTheme === 'dark'));
         });
     }
 
@@ -129,11 +132,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
         if (progressBar) progressBar.style.width = progress + '%';
         if (backToTop) {
-            if (scrollTop > 500) {
-                backToTop.classList.add('show');
-            } else {
-                backToTop.classList.remove('show');
-            }
+            const shouldShow = scrollTop > 500;
+            backToTop.classList.toggle('show', shouldShow);
+            backToTop.setAttribute('aria-hidden', String(!shouldShow));
         }
     }, { passive: true });
 
