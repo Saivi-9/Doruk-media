@@ -126,11 +126,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Scroll Progress ----------
+    if (progressBar) {
+        progressBar.setAttribute('role', 'progressbar');
+        progressBar.setAttribute('aria-valuemin', '0');
+        progressBar.setAttribute('aria-valuemax', '100');
+        progressBar.setAttribute('aria-valuenow', '0');
+    }
     window.addEventListener('scroll', () => {
         const scrollTop = window.pageYOffset;
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-        if (progressBar) progressBar.style.width = progress + '%';
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        if (progressBar) {
+            progressBar.style.width = progress + '%';
+            progressBar.setAttribute('aria-valuenow', String(Math.round(progress)));
+        }
         if (backToTop) {
             const shouldShow = scrollTop > 500;
             backToTop.classList.toggle('show', shouldShow);
