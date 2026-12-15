@@ -66,7 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
             slideLabel: 'Yorum',
             langSwitcherLabel: 'Dil seçimi',
             pricingToggleLabel: 'Yıllık veya aylık fiyatlandırmayı değiştir',
-            portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.'
+            portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.',
+            scrollProgressLabel: 'Sayfa okuma ilerlemesi'
         },
         en: {
             serviceDetailNote: 'Contact us for detailed information.',
@@ -75,7 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
             slideLabel: 'Testimonial',
             langSwitcherLabel: 'Select language',
             pricingToggleLabel: 'Toggle monthly or yearly billing',
-            portfolioEmpty: 'No portfolio projects are listed in this category yet.'
+            portfolioEmpty: 'No portfolio projects are listed in this category yet.',
+            scrollProgressLabel: 'Page scroll progress'
         },
         ru: {
             serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
@@ -84,7 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
             slideLabel: 'Отзыв',
             langSwitcherLabel: 'Выбор языка',
             pricingToggleLabel: 'Переключить ежемесячную или годовую оплату',
-            portfolioEmpty: 'В этой категории пока нет опубликованных проектов.'
+            portfolioEmpty: 'В этой категории пока нет опубликованных проектов.',
+            scrollProgressLabel: 'Прогресс прокрутки страницы'
         },
         ar: {
             serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
@@ -93,10 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
             slideLabel: 'رأي العميل',
             langSwitcherLabel: 'اختيار اللغة',
             pricingToggleLabel: 'التبديل بين الدفع الشهري والسنوي',
-            portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.'
+            portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.',
+            scrollProgressLabel: 'تقدم التمرير في الصفحة'
         }
     };
     const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function onActivateKey(el, handler) {
         el.addEventListener('keydown', (e) => {
@@ -128,9 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Scroll Progress ----------
     if (progressBar) {
         progressBar.setAttribute('role', 'progressbar');
+        progressBar.setAttribute('aria-label', localeMessages.scrollProgressLabel);
         progressBar.setAttribute('aria-valuemin', '0');
         progressBar.setAttribute('aria-valuemax', '100');
         progressBar.setAttribute('aria-valuenow', '0');
+    }
+    if (backToTop) {
+        backToTop.setAttribute('aria-hidden', String(window.pageYOffset <= 500));
     }
     window.addEventListener('scroll', () => {
         const scrollTop = window.pageYOffset;
@@ -247,11 +256,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(type, speed);
     }
     if (typewriterEl) {
-        type();
+        if (prefersReducedMotion) {
+            typewriterEl.textContent = words[0];
+        } else {
+            type();
+        }
     }
 
     // ---------- Particle Canvas ----------
-    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (canvas && !prefersReducedMotion) {
         const ctx = canvas.getContext('2d');
         let width, height;
@@ -308,7 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 entry.target.classList.add('active');
                 const counters = entry.target.querySelectorAll('.stat-number[data-count]');
                 counters.forEach(counter => {
-                    const target = parseInt(counter.dataset.count);
+                    const target = parseInt(counter.dataset.count, 10);
+                    if (Number.isNaN(target)) return;
+                    if (prefersReducedMotion) {
+                        counter.textContent = String(target);
+                        return;
+                    }
                     let count = 0;
                     const increment = target / 50;
                     const timer = setInterval(() => {
@@ -544,18 +561,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Back to Top ----------
+    const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
     if (backToTop) {
         backToTop.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: scrollBehavior });
         });
     }
 
     // ---------- Smooth Scroll ----------
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) target.scrollIntoView({ behavior: 'smooth' });
+            const href = this.getAttribute('href');
+            if (!href || href === '#') return;
+            const target = document.querySelector(href);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: scrollBehavior });
+            }
         });
     });
 });
