@@ -334,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         counter.textContent = Math.floor(count);
                     }, 30);
                 });
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -496,21 +497,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Service Modal ----------
     let lastFocusedBeforeModal = null;
+    let previousBodyOverflow = '';
+    if (modalOverlay) {
+        modalOverlay.setAttribute('role', 'dialog');
+        modalOverlay.setAttribute('aria-modal', 'true');
+        modalOverlay.setAttribute('aria-hidden', 'true');
+        if (modalTitle) modalOverlay.setAttribute('aria-labelledby', 'modalTitle');
+        if (modalDescription) modalOverlay.setAttribute('aria-describedby', 'modalDescription');
+    }
     function openServiceModal(card) {
         if (!modalOverlay || !modalTitle || !modalDescription) return;
         lastFocusedBeforeModal = document.activeElement;
+        previousBodyOverflow = document.body.style.overflow;
         const title = card.querySelector('h3')?.textContent || '';
         const description = card.querySelector('p')?.textContent || '';
         modalTitle.textContent = title;
         modalDescription.textContent = `${description} ${localeMessages.serviceDetailNote}`;
         modalOverlay.classList.add('active');
         modalOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
         if (modalClose) modalClose.focus();
     }
     function closeServiceModal() {
         if (!modalOverlay) return;
         modalOverlay.classList.remove('active');
         modalOverlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = previousBodyOverflow;
         if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
             lastFocusedBeforeModal.focus();
             lastFocusedBeforeModal = null;
@@ -532,17 +544,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Form Validation ----------
+    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const contactSuccessEl = document.getElementById('formSuccess');
+    if (contactSuccessEl) {
+        contactSuccessEl.setAttribute('role', 'status');
+        contactSuccessEl.setAttribute('aria-live', 'polite');
+    }
     if (contactForm) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const name = document.getElementById('name')?.value.trim() || '';
-            const email = document.getElementById('email')?.value.trim() || '';
-            const successEl = document.getElementById('formSuccess');
-            if (name && email) {
-                if (successEl) successEl.style.display = 'block';
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const name = nameInput?.value.trim() || '';
+            const email = emailInput?.value.trim() || '';
+            const isNameValid = name.length > 0;
+            const isEmailValid = EMAIL_PATTERN.test(email);
+            if (nameInput) nameInput.setAttribute('aria-invalid', String(!isNameValid));
+            if (emailInput) emailInput.setAttribute('aria-invalid', String(!isEmailValid));
+            if (isNameValid && isEmailValid) {
+                if (contactSuccessEl) contactSuccessEl.style.display = 'block';
                 contactForm.reset();
+                if (nameInput) nameInput.removeAttribute('aria-invalid');
+                if (emailInput) emailInput.removeAttribute('aria-invalid');
                 setTimeout(() => {
-                    if (successEl) successEl.style.display = 'none';
+                    if (contactSuccessEl) contactSuccessEl.style.display = 'none';
                 }, 4000);
             } else {
                 alert(localeMessages.formValidationError);
@@ -552,10 +577,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (newsletterForm) {
         newsletterForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = newsletterForm.querySelector('input[type="email"]')?.value.trim() || '';
-            if (email) {
+            const emailInput = newsletterForm.querySelector('input[type="email"]');
+            const email = emailInput?.value.trim() || '';
+            const isEmailValid = EMAIL_PATTERN.test(email);
+            if (emailInput) emailInput.setAttribute('aria-invalid', String(!isEmailValid));
+            if (isEmailValid) {
                 alert(localeMessages.newsletterThanks);
                 newsletterForm.reset();
+                if (emailInput) emailInput.removeAttribute('aria-invalid');
+            } else {
+                alert(localeMessages.formValidationError);
             }
         });
     }
