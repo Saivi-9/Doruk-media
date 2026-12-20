@@ -67,7 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
             langSwitcherLabel: 'Dil seçimi',
             pricingToggleLabel: 'Yıllık veya aylık fiyatlandırmayı değiştir',
             portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.',
-            scrollProgressLabel: 'Sayfa okuma ilerlemesi'
+            scrollProgressLabel: 'Sayfa okuma ilerlemesi',
+            testimonialsLabel: 'Müşteri yorumları'
         },
         en: {
             serviceDetailNote: 'Contact us for detailed information.',
@@ -77,7 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
             langSwitcherLabel: 'Select language',
             pricingToggleLabel: 'Toggle monthly or yearly billing',
             portfolioEmpty: 'No portfolio projects are listed in this category yet.',
-            scrollProgressLabel: 'Page scroll progress'
+            scrollProgressLabel: 'Page scroll progress',
+            testimonialsLabel: 'Client testimonials'
         },
         ru: {
             serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
@@ -87,7 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
             langSwitcherLabel: 'Выбор языка',
             pricingToggleLabel: 'Переключить ежемесячную или годовую оплату',
             portfolioEmpty: 'В этой категории пока нет опубликованных проектов.',
-            scrollProgressLabel: 'Прогресс прокрутки страницы'
+            scrollProgressLabel: 'Прогресс прокрутки страницы',
+            testimonialsLabel: 'Отзывы клиентов'
         },
         ar: {
             serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
@@ -97,7 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
             langSwitcherLabel: 'اختيار اللغة',
             pricingToggleLabel: 'التبديل بين الدفع الشهري والسنوي',
             portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.',
-            scrollProgressLabel: 'تقدم التمرير في الصفحة'
+            scrollProgressLabel: 'تقدم التمرير في الصفحة',
+            testimonialsLabel: 'آراء العملاء'
         }
     };
     const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
@@ -139,7 +143,9 @@ document.addEventListener('DOMContentLoaded', () => {
         progressBar.setAttribute('aria-valuenow', '0');
     }
     if (backToTop) {
-        backToTop.setAttribute('aria-hidden', String(window.pageYOffset <= 500));
+        const initiallyVisible = window.pageYOffset > 500;
+        backToTop.setAttribute('aria-hidden', String(!initiallyVisible));
+        backToTop.tabIndex = initiallyVisible ? 0 : -1;
     }
     window.addEventListener('scroll', () => {
         const scrollTop = window.pageYOffset;
@@ -153,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const shouldShow = scrollTop > 500;
             backToTop.classList.toggle('show', shouldShow);
             backToTop.setAttribute('aria-hidden', String(!shouldShow));
+            backToTop.tabIndex = shouldShow ? 0 : -1;
         }
     }, { passive: true });
 
@@ -302,11 +309,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const count = Math.min(60, Math.floor(width / 20));
             for (let i = 0; i < count; i++) particles.push(new Particle());
         }
+        let particleRafId = null;
         function animateParticles() {
+            if (document.hidden) {
+                particleRafId = null;
+                return;
+            }
             ctx.clearRect(0, 0, width, height);
             particles.forEach(p => { p.update(); p.draw(); });
-            requestAnimationFrame(animateParticles);
+            particleRafId = requestAnimationFrame(animateParticles);
         }
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && particleRafId === null) {
+                animateParticles();
+            }
+        });
         window.addEventListener('resize', initParticles);
         initParticles();
         animateParticles();
@@ -405,6 +422,9 @@ document.addEventListener('DOMContentLoaded', () => {
         function updateCarousel() {
             const offset = isRtl ? currentIndex * 100 : -(currentIndex * 100);
             carouselTrack.style.transform = `translateX(${offset}%)`;
+            Array.from(cards).forEach((card, i) => {
+                card.setAttribute('aria-hidden', String(i !== currentIndex));
+            });
             dots.forEach((dot, i) => {
                 dot.classList.toggle('active', i === currentIndex);
                 dot.setAttribute('aria-pressed', String(i === currentIndex));
@@ -429,6 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dots[0].classList.add('active');
         }
         createDots();
+        updateCarousel();
         prevBtn.addEventListener('click', () => {
             currentIndex = (currentIndex - 1 + cards.length) % cards.length;
             updateCarousel();
@@ -440,6 +461,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let carouselPaused = false;
         const carouselRoot = carouselTrack.parentElement;
         if (carouselRoot) {
+            carouselRoot.setAttribute('role', 'region');
+            carouselRoot.setAttribute('aria-roledescription', 'carousel');
+            carouselRoot.setAttribute('aria-label', localeMessages.testimonialsLabel);
             carouselRoot.addEventListener('mouseenter', () => { carouselPaused = true; });
             carouselRoot.addEventListener('mouseleave', () => { carouselPaused = false; });
             carouselRoot.addEventListener('focusin', () => { carouselPaused = true; });
@@ -458,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!prefersReducedMotion) {
             setInterval(() => {
-                if (carouselPaused) return;
+                if (carouselPaused || document.hidden) return;
                 currentIndex = (currentIndex + 1) % cards.length;
                 updateCarousel();
             }, 5000);
