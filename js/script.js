@@ -187,6 +187,14 @@ document.addEventListener('DOMContentLoaded', () => {
         langCurrent.setAttribute('aria-label', localeMessages.langSwitcherLabel);
         langDropdown.setAttribute('role', 'listbox');
 
+        const langOptions = Array.from(langDropdown.querySelectorAll('li'));
+
+        function focusLangOption(index) {
+            if (langOptions.length === 0) return;
+            const bounded = (index + langOptions.length) % langOptions.length;
+            langOptions[bounded].focus();
+        }
+
         function toggleLangMenu(e) {
             e.stopPropagation();
             const isOpen = langSwitcher.classList.toggle('active');
@@ -195,6 +203,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         langCurrent.addEventListener('click', toggleLangMenu);
         onActivateKey(langCurrent, toggleLangMenu);
+        langCurrent.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!langSwitcher.classList.contains('active')) {
+                    langSwitcher.classList.add('active');
+                    langCurrent.setAttribute('aria-expanded', 'true');
+                }
+                const currentIdx = langOptions.findIndex(li => li.dataset.lang === currentLang);
+                const startIdx = currentIdx >= 0 ? currentIdx : 0;
+                focusLangOption(e.key === 'ArrowDown' ? startIdx : langOptions.length - 1);
+            }
+        });
 
         document.addEventListener('click', () => {
             langSwitcher.classList.remove('active');
@@ -210,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        langDropdown.querySelectorAll('li').forEach(li => {
+        langOptions.forEach((li, idx) => {
             const isCurrentLang = li.dataset.lang === currentLang;
             li.setAttribute('role', 'option');
             li.setAttribute('tabindex', '0');
@@ -225,6 +245,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
             li.addEventListener('click', navigateToLang);
             onActivateKey(li, navigateToLang);
+            li.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    focusLangOption(idx + 1);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    focusLangOption(idx - 1);
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    focusLangOption(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    focusLangOption(langOptions.length - 1);
+                }
+            });
         });
 
         const activeLi = langDropdown.querySelector(`li[data-lang="${currentLang}"]`);
@@ -248,24 +283,38 @@ document.addEventListener('DOMContentLoaded', () => {
     let wordIndex = 0;
     let charIndex = 0;
     let isDeleting = false;
+    let typewriterTimerId = null;
+    function scheduleType(delay) {
+        typewriterTimerId = setTimeout(type, delay);
+    }
     function type() {
+        typewriterTimerId = null;
+        if (document.hidden) return;
         const current = words[wordIndex];
         if (isDeleting) charIndex--;
         else charIndex++;
         typewriterEl.textContent = current.substring(0, charIndex);
         if (!isDeleting && charIndex === current.length) {
-            setTimeout(() => { isDeleting = true; }, 1500);
-        } else if (isDeleting && charIndex === 0) {
+            isDeleting = true;
+            scheduleType(1500);
+            return;
+        }
+        if (isDeleting && charIndex === 0) {
             isDeleting = false;
             wordIndex = (wordIndex + 1) % words.length;
         }
         const speed = isDeleting ? 60 : 120;
-        setTimeout(type, speed);
+        scheduleType(speed);
     }
     if (typewriterEl) {
         if (prefersReducedMotion) {
             typewriterEl.textContent = words[0];
         } else {
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && typewriterTimerId === null) {
+                    scheduleType(120);
+                }
+            });
             type();
         }
     }
@@ -563,6 +612,22 @@ document.addEventListener('DOMContentLoaded', () => {
         modalOverlay.addEventListener('click', (e) => {
             if (e.target === modalOverlay) {
                 closeServiceModal();
+            }
+        });
+        modalOverlay.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab' || !modalOverlay.classList.contains('active')) return;
+            const focusables = Array.from(
+                modalOverlay.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])')
+            ).filter(el => el.offsetParent !== null);
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
             }
         });
     }
