@@ -68,7 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pricingToggleLabel: 'Yıllık veya aylık fiyatlandırmayı değiştir',
             portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.',
             scrollProgressLabel: 'Sayfa okuma ilerlemesi',
-            testimonialsLabel: 'Müşteri yorumları'
+            testimonialsLabel: 'Müşteri yorumları',
+            skipToContent: 'Ana içeriğe geç'
         },
         en: {
             serviceDetailNote: 'Contact us for detailed information.',
@@ -79,7 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pricingToggleLabel: 'Toggle monthly or yearly billing',
             portfolioEmpty: 'No portfolio projects are listed in this category yet.',
             scrollProgressLabel: 'Page scroll progress',
-            testimonialsLabel: 'Client testimonials'
+            testimonialsLabel: 'Client testimonials',
+            skipToContent: 'Skip to main content'
         },
         ru: {
             serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
@@ -90,7 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pricingToggleLabel: 'Переключить ежемесячную или годовую оплату',
             portfolioEmpty: 'В этой категории пока нет опубликованных проектов.',
             scrollProgressLabel: 'Прогресс прокрутки страницы',
-            testimonialsLabel: 'Отзывы клиентов'
+            testimonialsLabel: 'Отзывы клиентов',
+            skipToContent: 'Перейти к основному содержанию'
         },
         ar: {
             serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
@@ -101,7 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pricingToggleLabel: 'التبديل بين الدفع الشهري والسنوي',
             portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.',
             scrollProgressLabel: 'تقدم التمرير في الصفحة',
-            testimonialsLabel: 'آراء العملاء'
+            testimonialsLabel: 'آراء العملاء',
+            skipToContent: 'تخطي إلى المحتوى الرئيسي'
         }
     };
     const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
@@ -114,6 +118,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 handler(e);
             }
         });
+    }
+
+    // ---------- Skip to Main Content Link ----------
+    const heroSection = document.getElementById('home');
+    if (heroSection && !document.querySelector('.skip-link')) {
+        if (!heroSection.hasAttribute('tabindex')) heroSection.setAttribute('tabindex', '-1');
+        const skipLink = document.createElement('a');
+        skipLink.href = '#home';
+        skipLink.className = 'skip-link';
+        skipLink.textContent = localeMessages.skipToContent;
+        document.body.insertBefore(skipLink, document.body.firstChild);
     }
 
     // ---------- Mobile Menu ----------
@@ -147,7 +162,9 @@ document.addEventListener('DOMContentLoaded', () => {
         backToTop.setAttribute('aria-hidden', String(!initiallyVisible));
         backToTop.tabIndex = initiallyVisible ? 0 : -1;
     }
-    window.addEventListener('scroll', () => {
+    let scrollTicking = false;
+    function updateScrollUI() {
+        scrollTicking = false;
         const scrollTop = window.pageYOffset;
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
         const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
@@ -161,18 +178,32 @@ document.addEventListener('DOMContentLoaded', () => {
             backToTop.setAttribute('aria-hidden', String(!shouldShow));
             backToTop.tabIndex = shouldShow ? 0 : -1;
         }
+    }
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateScrollUI);
+        }
     }, { passive: true });
 
     // ---------- Keyboard Escape Accessibility ----------
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            if (langSwitcher) langSwitcher.classList.remove('active');
-            if (langCurrent) langCurrent.setAttribute('aria-expanded', 'false');
-            if (hamburger) {
+            if (langSwitcher && langSwitcher.classList.contains('active')) {
+                const focusInLang = langDropdown && langDropdown.contains(document.activeElement);
+                langSwitcher.classList.remove('active');
+                if (langCurrent) {
+                    langCurrent.setAttribute('aria-expanded', 'false');
+                    if (focusInLang) langCurrent.focus();
+                }
+            }
+            if (hamburger && hamburger.classList.contains('active')) {
+                const focusInNav = nav && nav.contains(document.activeElement);
                 hamburger.classList.remove('active');
                 hamburger.setAttribute('aria-expanded', 'false');
+                if (nav) nav.classList.remove('active');
+                if (focusInNav) hamburger.focus();
             }
-            if (nav) nav.classList.remove('active');
             if (modalOverlay && modalOverlay.classList.contains('active')) {
                 closeServiceModal();
             }
@@ -219,6 +250,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', () => {
             langSwitcher.classList.remove('active');
             langCurrent.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('focusin', (e) => {
+            if (langSwitcher.classList.contains('active') && !langSwitcher.contains(e.target)) {
+                langSwitcher.classList.remove('active');
+                langCurrent.setAttribute('aria-expanded', 'false');
+            }
         });
 
         // Build correct path for language folders
@@ -352,8 +389,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.fill();
             }
         }
+        let lastParticleWidth = 0;
+        let lastParticleHeight = 0;
         function initParticles() {
             resize();
+            lastParticleWidth = width;
+            lastParticleHeight = height;
             particles = [];
             const count = Math.min(60, Math.floor(width / 20));
             for (let i = 0; i < count; i++) particles.push(new Particle());
@@ -373,7 +414,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 animateParticles();
             }
         });
-        window.addEventListener('resize', initParticles);
+        let resizeDebounceId = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeDebounceId);
+            resizeDebounceId = setTimeout(() => {
+                const nextWidth = window.innerWidth;
+                const nextHeight = canvas.parentElement.offsetHeight;
+                if (nextWidth !== lastParticleWidth || Math.abs(nextHeight - lastParticleHeight) > 40) {
+                    initParticles();
+                }
+            }, 150);
+        });
         initParticles();
         animateParticles();
     }
@@ -516,7 +567,11 @@ document.addEventListener('DOMContentLoaded', () => {
             carouselRoot.addEventListener('mouseenter', () => { carouselPaused = true; });
             carouselRoot.addEventListener('mouseleave', () => { carouselPaused = false; });
             carouselRoot.addEventListener('focusin', () => { carouselPaused = true; });
-            carouselRoot.addEventListener('focusout', () => { carouselPaused = false; });
+            carouselRoot.addEventListener('focusout', (e) => {
+                if (!carouselRoot.contains(e.relatedTarget)) {
+                    carouselPaused = false;
+                }
+            });
             carouselRoot.addEventListener('keydown', (e) => {
                 if (e.key === 'ArrowLeft') {
                     e.preventDefault();
@@ -639,11 +694,38 @@ document.addEventListener('DOMContentLoaded', () => {
         contactSuccessEl.setAttribute('role', 'status');
         contactSuccessEl.setAttribute('aria-live', 'polite');
     }
+    function setFormFeedback(el, message, isError) {
+        if (!el) return;
+        el.textContent = message;
+        el.classList.toggle('is-error', isError);
+        el.classList.toggle('is-success', !isError);
+        el.setAttribute('role', isError ? 'alert' : 'status');
+        el.style.display = message ? 'block' : 'none';
+    }
     if (contactForm) {
+        contactForm.setAttribute('novalidate', '');
+        const contactErrorEl = document.createElement('p');
+        contactErrorEl.id = 'formError';
+        contactErrorEl.className = 'form-feedback';
+        contactErrorEl.setAttribute('aria-live', 'polite');
+        if (contactSuccessEl && contactSuccessEl.parentNode === contactForm) {
+            contactForm.insertBefore(contactErrorEl, contactSuccessEl);
+        } else {
+            contactForm.appendChild(contactErrorEl);
+        }
+
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        [nameInput, emailInput].forEach(input => {
+            if (!input) return;
+            input.addEventListener('input', () => {
+                input.removeAttribute('aria-invalid');
+                setFormFeedback(contactErrorEl, '', false);
+            });
+        });
+
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const nameInput = document.getElementById('name');
-            const emailInput = document.getElementById('email');
             const name = nameInput?.value.trim() || '';
             const email = emailInput?.value.trim() || '';
             const isNameValid = name.length > 0;
@@ -651,6 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (nameInput) nameInput.setAttribute('aria-invalid', String(!isNameValid));
             if (emailInput) emailInput.setAttribute('aria-invalid', String(!isEmailValid));
             if (isNameValid && isEmailValid) {
+                setFormFeedback(contactErrorEl, '', false);
                 if (contactSuccessEl) contactSuccessEl.style.display = 'block';
                 contactForm.reset();
                 if (nameInput) nameInput.removeAttribute('aria-invalid');
@@ -659,23 +742,45 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (contactSuccessEl) contactSuccessEl.style.display = 'none';
                 }, 4000);
             } else {
-                alert(localeMessages.formValidationError);
+                if (contactSuccessEl) contactSuccessEl.style.display = 'none';
+                setFormFeedback(contactErrorEl, localeMessages.formValidationError, true);
+                const firstInvalid = !isNameValid ? nameInput : emailInput;
+                if (firstInvalid) firstInvalid.focus();
             }
         });
     }
     if (newsletterForm) {
+        newsletterForm.setAttribute('novalidate', '');
+        const newsletterFeedbackEl = document.createElement('p');
+        newsletterFeedbackEl.className = 'form-feedback newsletter-feedback';
+        newsletterFeedbackEl.setAttribute('aria-live', 'polite');
+        newsletterForm.insertAdjacentElement('afterend', newsletterFeedbackEl);
+
+        const newsletterEmailInput = newsletterForm.querySelector('input[type="email"]');
+        if (newsletterEmailInput) {
+            newsletterEmailInput.addEventListener('input', () => {
+                newsletterEmailInput.removeAttribute('aria-invalid');
+                setFormFeedback(newsletterFeedbackEl, '', false);
+            });
+        }
+
+        let newsletterTimerId = null;
         newsletterForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const emailInput = newsletterForm.querySelector('input[type="email"]');
-            const email = emailInput?.value.trim() || '';
+            clearTimeout(newsletterTimerId);
+            const email = newsletterEmailInput?.value.trim() || '';
             const isEmailValid = EMAIL_PATTERN.test(email);
-            if (emailInput) emailInput.setAttribute('aria-invalid', String(!isEmailValid));
+            if (newsletterEmailInput) newsletterEmailInput.setAttribute('aria-invalid', String(!isEmailValid));
             if (isEmailValid) {
-                alert(localeMessages.newsletterThanks);
+                setFormFeedback(newsletterFeedbackEl, localeMessages.newsletterThanks, false);
                 newsletterForm.reset();
-                if (emailInput) emailInput.removeAttribute('aria-invalid');
+                if (newsletterEmailInput) newsletterEmailInput.removeAttribute('aria-invalid');
+                newsletterTimerId = setTimeout(() => {
+                    setFormFeedback(newsletterFeedbackEl, '', false);
+                }, 4000);
             } else {
-                alert(localeMessages.formValidationError);
+                setFormFeedback(newsletterFeedbackEl, localeMessages.formValidationError, true);
+                if (newsletterEmailInput) newsletterEmailInput.focus();
             }
         });
     }
