@@ -132,6 +132,10 @@ a { text-decoration: none; color: inherit; }
 }
 .nav-list a:hover { color: var(--color-primary); }
 .nav-list a:hover::after { width: 100%; }
+.nav-list a.active,
+.nav-list a[aria-current="location"] { color: var(--color-primary); font-weight: 600; }
+.nav-list a.active::after,
+.nav-list a[aria-current="location"]::after { width: 100%; }
 
 /* Header Actions */
 .header-actions { display: flex; align-items: center; gap: 16px; }
