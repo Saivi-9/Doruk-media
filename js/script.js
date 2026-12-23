@@ -133,14 +133,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Mobile Menu ----------
     if (hamburger && nav) {
-        hamburger.addEventListener('click', () => {
+        if (nav.id) hamburger.setAttribute('aria-controls', nav.id);
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
             hamburger.classList.toggle('active');
             nav.classList.toggle('active');
             hamburger.setAttribute('aria-expanded', String(hamburger.classList.contains('active')));
         });
+        document.addEventListener('click', (e) => {
+            if (nav.classList.contains('active') && !nav.contains(e.target) && !hamburger.contains(e.target)) {
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+                nav.classList.remove('active');
+            }
+        });
     }
-    document.querySelectorAll('.nav-list a').forEach(link => {
+    const navLinks = Array.from(document.querySelectorAll('.nav-list a'));
+    function setActiveNavLink(activeHash) {
+        navLinks.forEach(link => {
+            const isActive = link.getAttribute('href') === activeHash;
+            link.classList.toggle('active', isActive);
+            if (isActive) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    }
+    navLinks.forEach(link => {
         link.addEventListener('click', () => {
+            const href = link.getAttribute('href');
+            if (href && href.startsWith('#')) setActiveNavLink(href);
             if (hamburger) {
                 hamburger.classList.remove('active');
                 hamburger.setAttribute('aria-expanded', 'false');
@@ -148,6 +171,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (nav) nav.classList.remove('active');
         });
     });
+    const navSections = navLinks
+        .map(link => link.getAttribute('href'))
+        .filter(href => href && href.startsWith('#') && href.length > 1)
+        .map(href => document.querySelector(href))
+        .filter(Boolean);
+    if (navSections.length > 0 && 'IntersectionObserver' in window) {
+        const navObserver = new IntersectionObserver((entries) => {
+            const visible = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible && visible.target.id) {
+                setActiveNavLink(`#${visible.target.id}`);
+            }
+        }, { rootMargin: '-30% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] });
+        navSections.forEach(section => navObserver.observe(section));
+    }
 
     // ---------- Scroll Progress ----------
     if (progressBar) {
