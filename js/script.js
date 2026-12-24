@@ -64,6 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formValidationError: 'Lütfen gerekli alanları doldurun.',
             newsletterThanks: 'Bültene abone olduğunuz için teşekkürler!',
             slideLabel: 'Yorum',
+            prevSlideLabel: 'Önceki yorum',
+            nextSlideLabel: 'Sonraki yorum',
             langSwitcherLabel: 'Dil seçimi',
             pricingToggleLabel: 'Yıllık veya aylık fiyatlandırmayı değiştir',
             portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.',
@@ -76,6 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formValidationError: 'Please fill in all required fields.',
             newsletterThanks: 'Thank you for subscribing to our newsletter!',
             slideLabel: 'Testimonial',
+            prevSlideLabel: 'Previous testimonial',
+            nextSlideLabel: 'Next testimonial',
             langSwitcherLabel: 'Select language',
             pricingToggleLabel: 'Toggle monthly or yearly billing',
             portfolioEmpty: 'No portfolio projects are listed in this category yet.',
@@ -88,6 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formValidationError: 'Пожалуйста, заполните обязательные поля.',
             newsletterThanks: 'Спасибо за подписку на нашу рассылку!',
             slideLabel: 'Отзыв',
+            prevSlideLabel: 'Предыдущий отзыв',
+            nextSlideLabel: 'Следующий отзыв',
             langSwitcherLabel: 'Выбор языка',
             pricingToggleLabel: 'Переключить ежемесячную или годовую оплату',
             portfolioEmpty: 'В этой категории пока нет опубликованных проектов.',
@@ -100,6 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formValidationError: 'يرجى تعبئة الحقول المطلوبة.',
             newsletterThanks: 'شكراً لاشتراكك في نشرتنا البريدية!',
             slideLabel: 'رأي العميل',
+            prevSlideLabel: 'الرأي السابق',
+            nextSlideLabel: 'الرأي التالي',
             langSwitcherLabel: 'اختيار اللغة',
             pricingToggleLabel: 'التبديل بين الدفع الشهري والسنوي',
             portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.',
@@ -589,6 +597,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         createDots();
         updateCarousel();
+        if (!prevBtn.getAttribute('aria-label')) prevBtn.setAttribute('aria-label', localeMessages.prevSlideLabel);
+        if (!nextBtn.getAttribute('aria-label')) nextBtn.setAttribute('aria-label', localeMessages.nextSlideLabel);
         prevBtn.addEventListener('click', () => {
             currentIndex = (currentIndex - 1 + cards.length) % cards.length;
             updateCarousel();
@@ -603,6 +613,8 @@ document.addEventListener('DOMContentLoaded', () => {
             carouselRoot.setAttribute('role', 'region');
             carouselRoot.setAttribute('aria-roledescription', 'carousel');
             carouselRoot.setAttribute('aria-label', localeMessages.testimonialsLabel);
+            if (!carouselRoot.hasAttribute('tabindex')) carouselRoot.setAttribute('tabindex', '0');
+            carouselTrack.setAttribute('aria-live', 'polite');
             carouselRoot.addEventListener('mouseenter', () => { carouselPaused = true; });
             carouselRoot.addEventListener('mouseleave', () => { carouselPaused = false; });
             carouselRoot.addEventListener('focusin', () => { carouselPaused = true; });
@@ -619,6 +631,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (e.key === 'ArrowRight') {
                     e.preventDefault();
                     currentIndex = (currentIndex + 1) % cards.length;
+                    updateCarousel();
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    currentIndex = 0;
+                    updateCarousel();
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    currentIndex = cards.length - 1;
                     updateCarousel();
                 }
             });
