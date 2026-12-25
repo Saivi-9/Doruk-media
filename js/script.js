@@ -653,15 +653,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- FAQ Accordion ----------
+    const faqQuestions = Array.from(faqItems)
+        .map(item => item.querySelector('.faq-question'))
+        .filter(Boolean);
     faqItems.forEach((item, idx) => {
         const question = item.querySelector('.faq-question');
         const answer = item.querySelector('.faq-answer');
         if (!question) return;
+        if (!question.id) question.id = `faq-question-${idx + 1}`;
         question.setAttribute('role', 'button');
         question.setAttribute('tabindex', '0');
         question.setAttribute('aria-expanded', String(item.classList.contains('active')));
         if (answer) {
             if (!answer.id) answer.id = `faq-answer-${idx + 1}`;
+            answer.setAttribute('role', 'region');
+            answer.setAttribute('aria-labelledby', question.id);
             question.setAttribute('aria-controls', answer.id);
         }
 
@@ -680,6 +686,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         question.addEventListener('click', toggleFaqItem);
         onActivateKey(question, toggleFaqItem);
+        question.addEventListener('keydown', (e) => {
+            const currentPos = faqQuestions.indexOf(question);
+            if (currentPos === -1 || faqQuestions.length === 0) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                faqQuestions[(currentPos + 1) % faqQuestions.length].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                faqQuestions[(currentPos - 1 + faqQuestions.length) % faqQuestions.length].focus();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                faqQuestions[0].focus();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                faqQuestions[faqQuestions.length - 1].focus();
+            }
+        });
     });
 
     // ---------- Service Modal ----------
