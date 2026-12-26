@@ -71,7 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioEmpty: 'Bu kategoride henüz proje bulunmuyor.',
             scrollProgressLabel: 'Sayfa okuma ilerlemesi',
             testimonialsLabel: 'Müşteri yorumları',
-            skipToContent: 'Ana içeriğe geç'
+            skipToContent: 'Ana içeriğe geç',
+            portfolioFilterLabel: 'Portfolyo kategorileri'
         },
         en: {
             serviceDetailNote: 'Contact us for detailed information.',
@@ -85,7 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioEmpty: 'No portfolio projects are listed in this category yet.',
             scrollProgressLabel: 'Page scroll progress',
             testimonialsLabel: 'Client testimonials',
-            skipToContent: 'Skip to main content'
+            skipToContent: 'Skip to main content',
+            portfolioFilterLabel: 'Portfolio categories'
         },
         ru: {
             serviceDetailNote: 'Свяжитесь с нами для получения подробной информации.',
@@ -99,7 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioEmpty: 'В этой категории пока нет опубликованных проектов.',
             scrollProgressLabel: 'Прогресс прокрутки страницы',
             testimonialsLabel: 'Отзывы клиентов',
-            skipToContent: 'Перейти к основному содержанию'
+            skipToContent: 'Перейти к основному содержанию',
+            portfolioFilterLabel: 'Категории портфолио'
         },
         ar: {
             serviceDetailNote: 'تواصل معنا للحصول على مزيد من التفاصيل.',
@@ -113,7 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioEmpty: 'لا توجد مشاريع منشورة في هذا التصنيف حالياً.',
             scrollProgressLabel: 'تقدم التمرير في الصفحة',
             testimonialsLabel: 'آراء العملاء',
-            skipToContent: 'تخطي إلى المحتوى الرئيسي'
+            skipToContent: 'تخطي إلى المحتوى الرئيسي',
+            portfolioFilterLabel: 'تصنيفات الأعمال'
         }
     };
     const localeMessages = I18N_MESSAGES[currentLang] || I18N_MESSAGES.tr;
@@ -537,6 +541,13 @@ document.addEventListener('DOMContentLoaded', () => {
         portfolioGrid.appendChild(portfolioEmptyNotice);
     }
 
+    const filterList = Array.from(filterBtns);
+    const filterGroup = filterList[0]?.parentElement;
+    if (filterGroup) {
+        filterGroup.setAttribute('role', 'group');
+        filterGroup.setAttribute('aria-label', localeMessages.portfolioFilterLabel);
+    }
+
     filterBtns.forEach(btn => {
         if (!btn.getAttribute('type')) btn.setAttribute('type', 'button');
         btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
@@ -556,6 +567,23 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (portfolioEmptyNotice) {
                 portfolioEmptyNotice.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        });
+        btn.addEventListener('keydown', (e) => {
+            const idx = filterList.indexOf(btn);
+            if (idx === -1 || filterList.length === 0) return;
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                filterList[(idx + 1) % filterList.length].focus();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                filterList[(idx - 1 + filterList.length) % filterList.length].focus();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                filterList[0].focus();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                filterList[filterList.length - 1].focus();
             }
         });
     });
