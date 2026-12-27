@@ -598,6 +598,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const offset = isRtl ? currentIndex * 100 : -(currentIndex * 100);
             carouselTrack.style.transform = `translateX(${offset}%)`;
             Array.from(cards).forEach((card, i) => {
+                card.setAttribute('role', 'group');
+                card.setAttribute('aria-roledescription', 'slide');
+                card.setAttribute('aria-label', `${localeMessages.slideLabel} ${i + 1} / ${cards.length}`);
                 card.setAttribute('aria-hidden', String(i !== currentIndex));
             });
             dots.forEach((dot, i) => {
@@ -668,6 +671,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     e.preventDefault();
                     currentIndex = cards.length - 1;
                     updateCarousel();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    carouselPaused = !carouselPaused;
+                    carouselRoot.setAttribute('data-paused', String(carouselPaused));
                 }
             });
         }
